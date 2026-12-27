@@ -1,20 +1,18 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+A 4th-order CIC filter turns a 1-bit PDM microphone stream into 16-bit samples.
+Four integrators run on every clock, a counter picks every 32nd clock, and four
+combs subtract the previous values. At a 1.25 MHz clock, it outputs 39,062.5
+samples per second. The registers are 22 bits wide: 2 for the input plus 20 for
+growth (4 x log2(32)).
 
 ## How to test
 
-Explain how to use your project
+Send one PDM bit per clock on ui[0]. When uio[0] goes high, a new sample is
+ready. Read the high byte with ui[1] = 0, then the low byte with ui[1] = 1.
+Run `make` in the test folder to check the design against the Python model.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+A PDM microphone and a microcontroller to read the samples. This has only been
+simulated so far.
