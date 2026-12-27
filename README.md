@@ -3,7 +3,7 @@
 A 4th-order CIC decimation filter that turns a 1-bit, 1.25 MHz microphone
 stream into 16-bit samples at 39,062.5 Hz. Built on the Tiny Tapeout flow.
 
-See the [frequency response graph](docs/frequency_response.png).
+[Chip layout](images/chip_layout.png) | [3D viewer](https://hridaya-sr.github.io/decimate/) | [Frequency response](docs/frequency_response.png)
 
 ## How it works
 
@@ -21,8 +21,8 @@ PDM bits -> 4 integrators -> keep 1 of every 32 -> 4 combs -> 16-bit samples
 | Sine wave, 200 samples | Matches the Python model exactly |
 | Largest positive and negative input | Correct, no wrap-around at the output |
 | Bug planted on purpose | Caught by both tests |
-| Loss at 2 kHz / 10 kHz | 0.15 dB / 3.8 dB |
 | Same tests on the final logic gates | Pass |
+| Loss at 2 kHz / 10 kHz | 0.15 dB / 3.8 dB |
 | Chip area used | 55.8% of two Tiny Tapeout tiles |
 | Size | 2,565 cells, 198 flip-flops |
 
