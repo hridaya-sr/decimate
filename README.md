@@ -1,3 +1,4 @@
+<img width="1350" height="750" alt="frequency_response" src="https://github.com/user-attachments/assets/2147db8f-8130-47df-898e-0cb7be348958" />
 # Decimate: PDM-to-PCM audio filter, from Verilog to chip layout
 
 A 4th-order CIC decimation filter that turns a 1-bit, 1.25 MHz microphone
