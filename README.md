@@ -1,42 +1,50 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Decimate: PDM-to-PCM audio filter, from Verilog to chip layout
 
-# Tiny Tapeout Verilog Project Template
+A 4th-order CIC decimation filter that turns a 1-bit, 1.25 MHz microphone
+stream into 16-bit samples at 39,062.5 Hz. Built on the Tiny Tapeout flow.
 
-- [Read the documentation for project](docs/info.md)
+See the [frequency response graph](docs/frequency_response.png).
 
-## What is Tiny Tapeout?
+## How it works
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+PDM bits -> 4 integrators -> keep 1 of every 32 -> 4 combs -> 16-bit samples
 
-To learn more and get started, visit https://tinytapeout.com.
+- **No multipliers.** The whole filter is adders, subtractors and registers.
+- **22-bit registers.** 2 bits for the +1/-1 input, plus 4 x log2(32) = 20 bits of growth.
+- **Overflow is expected.** The integrators wrap around, and the combs' subtraction cancels it out.
+- **16-bit output.** The lowest 6 bits are dropped, and each sample is read as two bytes.
 
-## Set up your Verilog project
+## Results
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+| Check | Result |
+| --- | --- |
+| Sine wave, 200 samples | Matches the Python model exactly |
+| Largest positive and negative input | Correct, no wrap-around at the output |
+| Bug planted on purpose | Caught by both tests |
+| Loss at 2 kHz / 10 kHz | 0.15 dB / 3.8 dB |
+| Same tests on the final logic gates | Pass |
+| Chip area used | 55.8% of two Tiny Tapeout tiles |
+| Size | 2,565 cells, 198 flip-flops |
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Verified vs. not yet tested
 
-## Enable GitHub actions to build the results page
+| Verified in simulation | Not done |
+| --- | --- |
+| Filter output, bit for bit | Manufactured chip |
+| Frequency response (Python model) | Test with a real microphone |
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## Run it
 
-## Resources
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r test/requirements.txt matplotlib
+    cd test && make
+    python plot_response.py
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+Needs [Icarus Verilog](https://github.com/steveicarus/iverilog).
 
-## What next?
+## What I'd do next
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+- Add a compensation filter to fix the droop near 10 kHz
+- Feed it from the microphone on Vireo, my race car telemetry board (in progress)
+
+Built with AI help on the code and tests.
