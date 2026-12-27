@@ -1,9 +1,11 @@
-## Decimate: PDM-to-PCM audio filter, from Verilog to chip layout
+# Decimate: PDM-to-PCM audio filter, from Verilog to chip layout
 
 A 4th-order CIC decimation filter that turns a 1-bit, 1.25 MHz microphone
 stream into 16-bit samples at 39,062.5 Hz. Built on the Tiny Tapeout flow.
 
 [Chip layout](images/chip_layout.png) | [3D viewer](https://hridaya-sr.github.io/decimate/) | [Frequency response](docs/frequency_response.png)
+
+<img width="400" alt="chip_layout" src="https://github.com/user-attachments/assets/13d6b627-1018-4fcb-90da-8181e4c783ab" />
 
 <img width="1350" height="750" alt="frequency_response" src="https://github.com/user-attachments/assets/2147db8f-8130-47df-898e-0cb7be348958" />
 
